@@ -29,17 +29,14 @@ console.log("");
 console.log("Automated checks");
 console.log("1. vercel env pull .env.local --environment=production --yes");
 console.log("2. npm run resend:domain");
-console.log("3. npm run smoke:prod");
 console.log("");
 
 console.log("Manual delivery checks");
 console.log("1. Sign in as an admin on production.");
-console.log("2. Open Dashboard > Settings > Production readiness.");
-console.log("3. Send the Settings test email.");
-console.log("4. Confirm the message arrives in the admin inbox.");
-console.log("5. In Resend, open Logs and confirm the message status is delivered.");
-console.log("6. Book a real test meeting from a public booking link.");
-console.log("7. Confirm the invitee and host booking emails arrive.");
+console.log("2. Open /admin/setup and check that Production email shows Ready.");
+console.log("3. Book a real test meeting from a public booking link.");
+console.log("4. Confirm the invitee and host booking emails arrive.");
+console.log("5. In Resend, open Logs and confirm the messages show as delivered.");
 console.log("8. In Resend Logs, confirm booking confirmation statuses are delivered.");
 console.log("");
 

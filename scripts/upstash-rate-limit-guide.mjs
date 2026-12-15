@@ -33,14 +33,12 @@ if (hasRestUrl && hasRestToken) console.log("Both Upstash env values are present
 console.log("");
 
 console.log("Verify after adding values:");
-console.log("vercel env pull .env.local --environment=production --yes");
-console.log("npm run launch:env");
-console.log("npm run launch:ready");
+console.log("Redeploy, then open /admin/setup on your deployment (signed in as a super admin).");
 console.log("");
 
 console.log("Runtime signal:");
 console.log("- Requests include X-RateLimit-* headers when middleware rate limiting is active.");
-console.log("- Settings > Production readiness should show Durable rate limiting as Ready after deploy.");
+console.log("- /admin/setup should show Durable rate limiting as Ready after deploy.");
 
 if (hasRestUrl && !validRestUrl) process.exitCode = 1;
 

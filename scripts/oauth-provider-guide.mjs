@@ -113,9 +113,8 @@ if (outputJson) {
   console.log("After adding provider values:");
   console.log("1. vercel env pull .env.local --environment=production --yes");
   console.log("2. npm run oauth:providers");
-  console.log("3. npm run launch:env");
-  console.log("4. Push a source commit so production rebuilds with the new env values.");
-  console.log("5. npm run launch:ready");
+  console.log("3. Redeploy so production rebuilds with the new env values.");
+  console.log("4. Open /admin/setup on your deployment (signed in as a super admin) and check the redirect URLs.");
   console.log("");
   console.log("Tips:");
   console.log("- Production is the default. Use --local to print callbacks for the local app URL.");

@@ -122,7 +122,7 @@ if (outputJson) {
   console.log("After provider consoles are saved:");
   console.log("1. Add missing secrets with vercel env add <NAME> production.");
   console.log("2. Push a normal Git commit so Vercel rebuilds with the values.");
-  console.log("3. Run npm run launch:env and npm run smoke:prod.");
+  console.log("3. Open /admin/setup (signed in as a super admin) and try each sign-in or connect flow once.");
 }
 
 function readArgValue(name) {
