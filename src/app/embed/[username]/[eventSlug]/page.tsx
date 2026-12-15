@@ -4,6 +4,7 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { SmartOverlayFlow } from "@/components/booking/smart-overlay-flow";
+import { guestCalendarProviders } from "@/lib/integrations";
 
 export const dynamic = "force-dynamic";
 
@@ -45,6 +46,7 @@ export default async function EmbeddedBookingPage({
   return (
     <main className="min-h-screen bg-white px-4 py-5 text-slate-900 sm:px-6">
       <SmartOverlayFlow
+        guestCalendars={guestCalendarProviders()}
         username={user.username}
         slug={eventType.slug}
         hostName={hostName}

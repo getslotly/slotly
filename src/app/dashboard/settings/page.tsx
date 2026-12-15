@@ -25,6 +25,11 @@ import {
   canUseSso,
 } from "@/lib/plans";
 import { hasSmsConfig } from "@/lib/sms";
+import {
+  isGoogleOAuthConfigured,
+  isMicrosoftOAuthConfigured,
+  isZoomConfigured,
+} from "@/lib/integrations";
 import { CustomDomainCard } from "@/components/dashboard/settings/custom-domain-card";
 import { SsoCard } from "@/components/dashboard/settings/sso-card";
 import { ssoFeatureEnabled } from "@/lib/sso";
@@ -165,27 +170,22 @@ export default async function SettingsPage() {
   const brandingAllowed = canUseBranding(user);
   const customDomainAllowed = canUseCustomDomain(user);
   const smsAvailable = hasSmsConfig();
-  const outlookConfigured = Boolean(
-    process.env.MICROSOFT_CLIENT_ID && process.env.MICROSOFT_CLIENT_SECRET,
-  );
-  const zoomConfigured = Boolean(
-    process.env.ZOOM_CLIENT_ID && process.env.ZOOM_CLIENT_SECRET,
-  );
+  const googleConfigured = isGoogleOAuthConfigured();
+  const outlookConfigured = isMicrosoftOAuthConfigured();
+  const zoomConfigured = isZoomConfigured();
   const showSso = canUseSso(user);
   const showScim = canUseScim(user);
   const showAuditFilters =
     user.role === "SUPER_ADMIN" || provisioningTeams.length > 0;
+  const connectableCalendars = [
+    googleConfigured ? "Google Calendar" : null,
+    outlookConfigured ? "Outlook" : null,
+    zoomConfigured ? "Zoom" : null,
+  ].filter((name): name is string => Boolean(name));
   const lockedFeatures = [
-    calendarsAllowed
+    calendarsAllowed || connectableCalendars.length === 0
       ? null
-      : `Connect ${[
-          "Google Calendar",
-          outlookConfigured ? "Outlook" : null,
-          zoomConfigured ? "Zoom" : null,
-        ]
-          .filter(Boolean)
-          .join(", ")
-          .replace(/, ([^,]*)$/, " and $1")}`,
+      : `Connect ${connectableCalendars.join(", ").replace(/, ([^,]*)$/, " and $1")}`,
     brandingAllowed ? null : "Company logo and custom email wording",
     customDomainAllowed ? null : "Your own booking domain",
   ].filter((item): item is string => Boolean(item));
@@ -218,23 +218,25 @@ export default async function SettingsPage() {
       <SettingsGroup title="Calendars">
         {calendarsAllowed ? (
           <>
-            <GoogleCalendarCard
-              connection={
-                googleConnection
-                  ? {
-                      googleEmail: googleConnection.googleEmail,
-                      lastSyncedAt: googleConnection.lastSyncedAt,
-                      syncEnabled: googleConnection.syncEnabled,
-                      checkConflictsEnabled:
-                        googleConnection.checkConflictsEnabled,
-                      writeEventsEnabled: googleConnection.writeEventsEnabled,
-                      primaryCalendarId: googleConnection.primaryCalendarId,
-                      conflictCalendarIds: googleConnection.conflictCalendarIds,
-                      canCreateEvents: hasGoogleEventWriteScope(googleConnection),
-                    }
-                  : null
-              }
-            />
+            {googleConfigured || googleConnection ? (
+              <GoogleCalendarCard
+                connection={
+                  googleConnection
+                    ? {
+                        googleEmail: googleConnection.googleEmail,
+                        lastSyncedAt: googleConnection.lastSyncedAt,
+                        syncEnabled: googleConnection.syncEnabled,
+                        checkConflictsEnabled:
+                          googleConnection.checkConflictsEnabled,
+                        writeEventsEnabled: googleConnection.writeEventsEnabled,
+                        primaryCalendarId: googleConnection.primaryCalendarId,
+                        conflictCalendarIds: googleConnection.conflictCalendarIds,
+                        canCreateEvents: hasGoogleEventWriteScope(googleConnection),
+                      }
+                    : null
+                }
+              />
+            ) : null}
             {outlookConfigured || outlookConnection ? (
               <OutlookCalendarCard
                 configured={outlookConfigured}

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { SmartOverlayFlow } from "@/components/booking/smart-overlay-flow";
+import { guestCalendarProviders } from "@/lib/integrations";
 import { SlotlyWordmark } from "@/components/brand/slotly-wordmark";
 import { displayBookingHost } from "@/lib/urls";
 
@@ -72,6 +73,7 @@ export default async function PublicTeamBookingPage({
 
       <main className="relative mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-10">
         <SmartOverlayFlow
+          guestCalendars={guestCalendarProviders()}
           username={teamSlug}
           slug={eventSlug}
           slotsEndpoint={`/api/team-slots/week?teamSlug=${encodeURIComponent(

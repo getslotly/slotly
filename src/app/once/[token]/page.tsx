@@ -7,6 +7,7 @@ import { LockKeyhole } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { SlotlyWordmark } from "@/components/brand/slotly-wordmark";
 import { SmartOverlayFlow } from "@/components/booking/smart-overlay-flow";
+import { guestCalendarProviders } from "@/lib/integrations";
 
 export default async function OneOffBookingPage({
   params,
@@ -58,6 +59,7 @@ export default async function OneOffBookingPage({
           </div>
         ) : (
           <SmartOverlayFlow
+            guestCalendars={guestCalendarProviders()}
             username={link.user.username}
             slug={link.eventType.slug}
             hostName={hostName}

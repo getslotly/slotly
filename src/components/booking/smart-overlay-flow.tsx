@@ -43,6 +43,7 @@ import { getCommonTimezones } from "@/lib/timezone";
 import { cn } from "@/lib/utils";
 import { smsConsentText } from "@/lib/sms-consent";
 import { absoluteLegalHref } from "@/lib/hosted";
+import type { GuestCalendarProviders } from "@/lib/integrations";
 
 // Hosted: Slotly's Privacy Policy. Self-hosted: LEGAL_PRIVACY_URL, or no link.
 const privacyPolicyHref = absoluteLegalHref("privacy");
@@ -70,6 +71,8 @@ type Props = {
   rescheduleReason?: string;
   oneOffToken?: string;
   customQuestions?: BookingQuestion[];
+  /** Which guest calendar providers this install has configured; unconfigured ones are hidden. */
+  guestCalendars?: GuestCalendarProviders;
 };
 
 type BookingLocationType = "NONE" | "GOOGLE_MEET" | "ZOOM" | "PHONE" | "CUSTOM";
@@ -120,6 +123,7 @@ export function SmartOverlayFlow({
   rescheduleReason,
   oneOffToken,
   customQuestions = [],
+  guestCalendars = { google: false, outlook: false },
 }: Props) {
   const router = useRouter();
   const [guestTz, setGuestTz] = useState<string>(() =>
@@ -442,59 +446,63 @@ export function SmartOverlayFlow({
           </div>
         </button>
 
-        <button
-          type="button"
-          onClick={() => connectGuestCalendar("google")}
-          className="group flex w-full items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 text-left transition-all hover:border-[#5B8CFF]/50 hover:bg-[#315CF6]/5"
-        >
-          <div className="grid h-8 w-8 shrink-0 place-items-center rounded-md border border-slate-200 bg-slate-50 text-slate-600 group-hover:border-[#5B8CFF]/45 group-hover:text-[#315CF6]">
-            <Calendar className="h-4 w-4" />
-          </div>
-          <div className="min-w-0">
-            <p className="text-sm font-medium text-slate-900">
-              Connect Google Calendar
-            </p>
-            <p className="mt-0.5 text-xs leading-snug text-slate-500">
-              Read live free/busy for this booking session only.
-            </p>
-            {loadingLiveCalendar && liveCalendarProvider !== "outlook" ? (
-              <p className="mt-2 text-xs font-medium text-[#315CF6]">
-                Syncing visible week...
+        {guestCalendars.google ? (
+          <button
+            type="button"
+            onClick={() => connectGuestCalendar("google")}
+            className="group flex w-full items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 text-left transition-all hover:border-[#5B8CFF]/50 hover:bg-[#315CF6]/5"
+          >
+            <div className="grid h-8 w-8 shrink-0 place-items-center rounded-md border border-slate-200 bg-slate-50 text-slate-600 group-hover:border-[#5B8CFF]/45 group-hover:text-[#315CF6]">
+              <Calendar className="h-4 w-4" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-sm font-medium text-slate-900">
+                Connect Google Calendar
               </p>
-            ) : liveCalendarProvider === "google" && liveCalendarEmail ? (
-              <p className="mt-2 text-xs font-medium text-[#315CF6]">
-                Connected as {liveCalendarEmail}
+              <p className="mt-0.5 text-xs leading-snug text-slate-500">
+                Read live free/busy for this booking session only.
               </p>
-            ) : null}
-          </div>
-        </button>
+              {loadingLiveCalendar && liveCalendarProvider !== "outlook" ? (
+                <p className="mt-2 text-xs font-medium text-[#315CF6]">
+                  Syncing visible week...
+                </p>
+              ) : liveCalendarProvider === "google" && liveCalendarEmail ? (
+                <p className="mt-2 text-xs font-medium text-[#315CF6]">
+                  Connected as {liveCalendarEmail}
+                </p>
+              ) : null}
+            </div>
+          </button>
+        ) : null}
 
-        <button
-          type="button"
-          onClick={() => connectGuestCalendar("outlook")}
-          className="group flex w-full items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 text-left transition-all hover:border-[#5B8CFF]/50 hover:bg-[#315CF6]/5"
-        >
-          <div className="grid h-8 w-8 shrink-0 place-items-center rounded-md border border-slate-200 bg-slate-50 text-slate-600 group-hover:border-[#5B8CFF]/45 group-hover:text-[#315CF6]">
-            <Calendar className="h-4 w-4" />
-          </div>
-          <div className="min-w-0">
-            <p className="text-sm font-medium text-slate-900">
-              Connect Outlook Calendar
-            </p>
-            <p className="mt-0.5 text-xs leading-snug text-slate-500">
-              Check Microsoft 365 busy times temporarily while booking.
-            </p>
-            {loadingLiveCalendar && liveCalendarProvider !== "google" ? (
-              <p className="mt-2 text-xs font-medium text-[#315CF6]">
-                Syncing visible week...
+        {guestCalendars.outlook ? (
+          <button
+            type="button"
+            onClick={() => connectGuestCalendar("outlook")}
+            className="group flex w-full items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 text-left transition-all hover:border-[#5B8CFF]/50 hover:bg-[#315CF6]/5"
+          >
+            <div className="grid h-8 w-8 shrink-0 place-items-center rounded-md border border-slate-200 bg-slate-50 text-slate-600 group-hover:border-[#5B8CFF]/45 group-hover:text-[#315CF6]">
+              <Calendar className="h-4 w-4" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-sm font-medium text-slate-900">
+                Connect Outlook Calendar
               </p>
-            ) : liveCalendarProvider === "outlook" && liveCalendarEmail ? (
-              <p className="mt-2 text-xs font-medium text-[#315CF6]">
-                Connected as {liveCalendarEmail}
+              <p className="mt-0.5 text-xs leading-snug text-slate-500">
+                Check Microsoft 365 busy times temporarily while booking.
               </p>
-            ) : null}
-          </div>
-        </button>
+              {loadingLiveCalendar && liveCalendarProvider !== "google" ? (
+                <p className="mt-2 text-xs font-medium text-[#315CF6]">
+                  Syncing visible week...
+                </p>
+              ) : liveCalendarProvider === "outlook" && liveCalendarEmail ? (
+                <p className="mt-2 text-xs font-medium text-[#315CF6]">
+                  Connected as {liveCalendarEmail}
+                </p>
+              ) : null}
+            </div>
+          </button>
+        ) : null}
 
         <label className="group flex w-full cursor-pointer items-start gap-3 rounded-xl border border-dashed border-slate-200 bg-white p-4 text-left transition-all hover:border-[#5B8CFF]/50 hover:bg-[#315CF6]/5">
           <div className="grid h-8 w-8 shrink-0 place-items-center rounded-md border border-slate-200 bg-slate-50 text-slate-600 group-hover:border-[#5B8CFF]/45 group-hover:text-[#315CF6]">
