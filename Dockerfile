@@ -6,7 +6,7 @@
 # NEXT_PUBLIC_* values are compiled into the browser bundle, so they are BUILD args.
 # Server-only secrets (DATABASE_URL, SUPABASE_SERVICE_ROLE_KEY, …) are passed at RUNTIME.
 
-FROM node:24-bookworm-slim AS base
+FROM node:26-bookworm-slim AS base
 RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates \
   && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
