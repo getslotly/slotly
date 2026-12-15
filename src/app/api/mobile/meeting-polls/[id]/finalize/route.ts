@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 AZR Tech-Solutions, LLC
 
+import { bookingTokens } from "@/lib/secure-token";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { serializeMeetingPoll } from "@/lib/api-meeting-polls";
@@ -104,6 +105,7 @@ export async function POST(
 
         const booking = await tx.booking.create({
           data: {
+            ...bookingTokens(),
             eventTypeId: poll.eventTypeId,
             guestName: `Meeting poll: ${poll.title}`,
             guestEmail: user.email,

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 AZR Tech-Solutions, LLC
 
+import { secureToken } from "@/lib/secure-token";
 import type { UserPlan, UserRole } from "@prisma/client";
 import type { User as SupabaseUser } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
@@ -93,6 +94,7 @@ export async function getOrCreateUserFromAuthUser(authUser: SupabaseUser) {
       data: [
         {
           id: authUser.id,
+          calendarFeedToken: secureToken(),
           email,
           name,
           image,

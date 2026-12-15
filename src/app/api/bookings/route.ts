@@ -5,6 +5,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { addDays, addMinutes } from "date-fns";
 import { prisma } from "@/lib/prisma";
+import { bookingTokens } from "@/lib/secure-token";
 import { emailDomain, logAuditEvent } from "@/lib/audit-log";
 import {
   sendBookingConfirmation,
@@ -470,6 +471,7 @@ export async function POST(req: Request) {
         }
         const booking = await tx.booking.create({
           data: {
+            ...bookingTokens(),
             eventTypeId: eventType.id,
             status: requiresApproval ? "PENDING" : "CONFIRMED",
             guestName: data.guestName,
