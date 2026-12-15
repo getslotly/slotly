@@ -2,10 +2,11 @@
 // Copyright (c) 2026 AZR Tech-Solutions, LLC
 
 import type { User } from "@prisma/client";
+import { isSelfHosted } from "@/lib/plans";
 import { prisma } from "@/lib/prisma";
 
 export function canUseTeams(user: Pick<User, "plan" | "role">): boolean {
-  return user.plan === "TEAM" || user.role === "SUPER_ADMIN";
+  return isSelfHosted() || user.plan === "TEAM" || user.role === "SUPER_ADMIN";
 }
 
 /**
