@@ -3,6 +3,7 @@
 
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { GUEST_EMAIL_ERROR, additionalGuestEmailsSchema } from "@/lib/guest-emails";
 import { addDays, addMinutes } from "date-fns";
 import { prisma } from "@/lib/prisma";
 import { bookingTokens } from "@/lib/secure-token";
@@ -49,8 +50,8 @@ const BookingSchema = z.object({
   slug: z.string().min(1),
   startTime: z.string().datetime(),
   guestName: z.string().min(1).max(120),
-  guestEmail: z.string().email(),
-  additionalGuestEmails: z.array(z.string().email()).max(10).optional(),
+  guestEmail: z.string().email(GUEST_EMAIL_ERROR),
+  additionalGuestEmails: additionalGuestEmailsSchema.optional(),
   guestPhone: z.string().max(40).optional(),
   smsConsent: z.boolean().optional(),
   guestTz: z.string().min(1),

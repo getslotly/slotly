@@ -42,6 +42,7 @@ import { subtractBusyBlocks } from "@/lib/busy-blocks";
 import { getCommonTimezones } from "@/lib/timezone";
 import { cn } from "@/lib/utils";
 import { smsConsentText } from "@/lib/sms-consent";
+import { additionalGuestEmailsError, parseAdditionalGuestEmails } from "@/lib/guest-emails";
 import { absoluteLegalHref } from "@/lib/hosted";
 import type { GuestCalendarProviders } from "@/lib/integrations";
 
@@ -813,6 +814,7 @@ function ConfirmStep({
   const [guestName, setGuestName] = useState("");
   const [guestEmail, setGuestEmail] = useState("");
   const [additionalGuestEmailsText, setAdditionalGuestEmailsText] = useState("");
+  const [additionalGuestsInvalid, setAdditionalGuestsInvalid] = useState(false);
   const [guestPhone, setGuestPhone] = useState("");
   const [smsConsent, setSmsConsent] = useState(false);
   const [notes, setNotes] = useState("");
@@ -850,6 +852,14 @@ function ConfirmStep({
       setError("Please wait for the attachment upload to finish.");
       return;
     }
+    const additionalGuestEmails = parseAdditionalGuestEmails(additionalGuestEmailsText);
+    const guestsError = additionalGuestEmailsError(additionalGuestEmails);
+    if (guestsError) {
+      setError(guestsError);
+      setAdditionalGuestsInvalid(true);
+      document.getElementById("additional-guests")?.focus();
+      return;
+    }
     setSubmitting(true);
     setError(null);
     const res = await fetch(bookingEndpoint, {
@@ -862,9 +872,7 @@ function ConfirmStep({
         startTime: startIso,
         guestName,
         guestEmail,
-        additionalGuestEmails: parseAdditionalGuestEmails(
-          additionalGuestEmailsText,
-        ),
+        additionalGuestEmails,
         guestPhone: guestPhone || undefined,
         smsConsent: Boolean(guestPhone.trim()) && smsConsent,
         guestTz,
@@ -989,8 +997,13 @@ function ConfirmStep({
               id="additional-guests"
               maxLength={600}
               value={additionalGuestEmailsText}
-              onChange={(e) => setAdditionalGuestEmailsText(e.target.value)}
-              className="min-h-20 pl-9"
+              onChange={(e) => {
+                setAdditionalGuestEmailsText(e.target.value);
+                setAdditionalGuestsInvalid(false);
+              }}
+              aria-invalid={additionalGuestsInvalid || undefined}
+              aria-describedby={additionalGuestsInvalid ? "booking-form-error" : undefined}
+              className={cn("min-h-20 pl-9", additionalGuestsInvalid && "border-red-400 focus-visible:ring-red-300")}
               placeholder="Optional. Add emails separated by commas or new lines."
             />
           </div>
@@ -1168,7 +1181,11 @@ function ConfirmStep({
           </div>
         ))}
         {error && (
-          <p className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+          <p
+            id="booking-form-error"
+            role="alert"
+            className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+          >
             {error}
           </p>
         )}
@@ -1207,14 +1224,6 @@ function currentUtmAttribution() {
     utmTerm: params.get("utm_term") || undefined,
     utmContent: params.get("utm_content") || undefined,
   };
-}
-
-function parseAdditionalGuestEmails(value: string) {
-  return value
-    .split(/[,\n;]/)
-    .map((email) => email.trim())
-    .filter(Boolean)
-    .slice(0, 10);
 }
 
 function formatPrice(amountCents: number, currency: string) {
