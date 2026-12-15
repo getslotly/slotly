@@ -10,6 +10,7 @@ import { createOutlookCalendarEvent } from "@/lib/outlook-calendar";
 import { createZoomMeeting } from "@/lib/zoom";
 import { canUseBranding } from "@/lib/plans";
 import { prisma } from "@/lib/prisma";
+import { formatCustomAnswersForHost } from "@/lib/booking-attachments";
 import { bookingLink } from "@/lib/urls";
 import { dispatchBookingWebhook } from "@/lib/webhooks";
 
@@ -192,13 +193,14 @@ function buildDescription({
   customAnswers,
 }: {
   booking: {
+    id: string;
     guestName: string;
     guestEmail: string;
     notes: string | null;
   };
   hostUsername: string;
   eventSlug: string;
-  questions: Array<{ id: string; label: string }>;
+  questions: Array<{ id: string; label: string; type: string }>;
   customAnswers: Record<string, string>;
 }) {
   return [
@@ -206,7 +208,7 @@ function buildDescription({
     ``,
     `Invitee: ${booking.guestName} <${booking.guestEmail}>`,
     booking.notes ? `Notes: ${booking.notes}` : null,
-    ...formatCustomAnswers(questions, customAnswers),
+    ...formatCustomAnswersForHost(booking.id, questions, customAnswers),
     ``,
     `Booking page: ${bookingLink(hostUsername, eventSlug)}`,
   ]
@@ -223,15 +225,3 @@ function normalizeAnswers(value: unknown): Record<string, string> {
   );
 }
 
-function formatCustomAnswers(
-  questions: Array<{ id: string; label: string }>,
-  answers: Record<string, string>,
-) {
-  const lines = questions
-    .map((question) => {
-      const answer = answers[question.id]?.trim();
-      return answer ? `${question.label}: ${answer}` : null;
-    })
-    .filter((line): line is string => Boolean(line));
-  return lines.length ? ["", "Custom answers:", ...lines] : [];
-}

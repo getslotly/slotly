@@ -6,20 +6,16 @@ import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import {
+  ACCEPTED_ATTACHMENT_TYPES,
+  ATTACHMENT_BUCKET,
+  attachmentExtension,
+  attachmentRef,
+} from "@/lib/booking-attachments";
 
 export const runtime = "nodejs";
 
-const BUCKET = "booking-attachments";
 const MAX_BYTES = 5 * 1024 * 1024;
-const ACCEPTED_TYPES = new Set([
-  "application/pdf",
-  "application/msword",
-  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-  "text/plain",
-]);
 
 const UploadSchema = z.object({
   questionId: z.string().min(1),
@@ -49,7 +45,7 @@ export async function POST(req: Request) {
       { status: 400 },
     );
   }
-  if (!ACCEPTED_TYPES.has(file.type)) {
+  if (!ACCEPTED_ATTACHMENT_TYPES.has(file.type)) {
     return NextResponse.json(
       { error: "Use PDF, DOC, DOCX, TXT, PNG, JPG, or WEBP files." },
       { status: 400 },
@@ -74,17 +70,21 @@ export async function POST(req: Request) {
   const supabase = createClient(supabaseUrl, serviceRoleKey, {
     auth: { persistSession: false },
   });
-  await supabase.storage.createBucket(BUCKET, {
-    public: true,
+  // Private: hosts open files through a short-lived signed URL (see /booking/attachments/...). The
+  // migration 20261215000000_private_booking_attachments also makes an existing bucket private.
+  // Creating it here covers a database without that migration's storage step; it fails harmlessly
+  // once the bucket exists.
+  await supabase.storage.createBucket(ATTACHMENT_BUCKET, {
+    public: false,
     fileSizeLimit: MAX_BYTES,
-    allowedMimeTypes: Array.from(ACCEPTED_TYPES),
+    allowedMimeTypes: Array.from(ACCEPTED_ATTACHMENT_TYPES),
   });
 
-  const ext = fileExtension(file);
+  const ext = attachmentExtension(file.type);
   const path = `${question.eventTypeId}/${question.id}/${Date.now()}-${randomBytes(
     8,
   ).toString("hex")}.${ext}`;
-  const { error } = await supabase.storage.from(BUCKET).upload(path, file, {
+  const { error } = await supabase.storage.from(ATTACHMENT_BUCKET).upload(path, file, {
     contentType: file.type,
     upsert: false,
     cacheControl: "86400",
@@ -96,22 +96,11 @@ export async function POST(req: Request) {
     );
   }
 
-  const { data } = supabase.storage.from(BUCKET).getPublicUrl(path);
   return NextResponse.json({
-    url: data.publicUrl,
+    // Stored as the booking's answer. It is not a URL: the file is private.
+    attachment: attachmentRef(path),
     name: file.name,
     size: file.size,
     type: file.type,
   });
-}
-
-function fileExtension(file: File) {
-  const fromName = file.name.split(".").pop()?.toLowerCase();
-  if (fromName && /^[a-z0-9]{2,8}$/.test(fromName)) return fromName;
-  if (file.type === "application/pdf") return "pdf";
-  if (file.type === "text/plain") return "txt";
-  if (file.type === "image/jpeg") return "jpg";
-  if (file.type === "image/png") return "png";
-  if (file.type === "image/webp") return "webp";
-  return "bin";
 }

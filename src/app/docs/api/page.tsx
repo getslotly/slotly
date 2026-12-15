@@ -137,7 +137,7 @@ Content-Type: application/json`}
             <Endpoint
               method="POST"
               path="/api/booking-attachments"
-              note="Uploads a public booking attachment for FILE custom questions. Uses multipart form data with questionId and file; returns a Slotly-hosted attachment URL."
+              note="Uploads a private booking attachment for FILE custom questions. Uses multipart form data with questionId and file; returns an attachment reference to send as that question's answer. The host opens the file from the link in their calendar event."
             />
             <Endpoint
               method="GET"
