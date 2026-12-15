@@ -86,7 +86,7 @@ export function MobileWeekView({
               onClick={() => onSelectDate(d)}
               style={{ scrollSnapAlign: "center" }}
               className={cn(
-                "flex h-16 w-14 shrink-0 flex-col items-center justify-center rounded-xl border text-center transition-all",
+                "flex h-16 min-w-10 flex-1 flex-col items-center justify-center rounded-xl border text-center transition-all",
                 isActive &&
                   "border-[#315CF6] bg-[#315CF6]/10 shadow-[0_0_0_4px_rgba(49,92,246,0.1)]",
                 !isActive &&
