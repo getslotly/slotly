@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 AZR Tech-Solutions, LLC
 
-import { describe, expect, it, vi } from "vitest";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   canUseAdvancedScheduling,
   canUseBranding,
@@ -11,9 +11,20 @@ import {
   canUsePaidBookings,
   canUseScim,
   canUseSso,
+  availabilityPriorityFor,
   clampTeamSeats,
+  isSelfHosted,
   teamSeatLimit,
 } from "./plans";
+import { canUseTeams } from "./teams";
+
+// These tests cover the hosted service's plans. Self-hosted installs pass every plan check (see plans.test.ts).
+beforeEach(() => {
+  process.env.NEXT_PUBLIC_HOSTED = "true";
+});
+afterAll(() => {
+  delete process.env.NEXT_PUBLIC_HOSTED;
+});
 
 const freeUser = { plan: "FREE" as const, role: "USER" as const };
 const proUser = { plan: "PRO" as const, role: "USER" as const };
@@ -81,5 +92,44 @@ describe("plan gates", () => {
     expect(clampTeamSeats("abc")).toBe(1);
     expect(clampTeamSeats(2.9)).toBe(2);
     expect(clampTeamSeats(500)).toBe(25);
+  });
+});
+
+describe("self-hosted installs", () => {
+  beforeEach(() => {
+    delete process.env.NEXT_PUBLIC_HOSTED;
+  });
+
+  it("treats any value other than NEXT_PUBLIC_HOSTED=true as self-hosted", () => {
+    expect(isSelfHosted()).toBe(true);
+    process.env.NEXT_PUBLIC_HOSTED = "false";
+    expect(isSelfHosted()).toBe(true);
+    process.env.NEXT_PUBLIC_HOSTED = "true";
+    expect(isSelfHosted()).toBe(false);
+  });
+
+  it("unlocks every plan feature for a Free account", () => {
+    for (const gate of [
+      canUseAdvancedScheduling,
+      canUseBranding,
+      canUseCalendarIntegrations,
+      canUseCustomDomain,
+      canUseDeveloperPlatform,
+      canUsePaidBookings,
+      canUseScim,
+      canUseTeams,
+    ]) {
+      expect(gate(freeUser)).toBe(true);
+    }
+    expect(teamSeatLimit(freeUser)).toBe(Number.POSITIVE_INFINITY);
+    expect(availabilityPriorityFor(freeUser, "BACKUP")).toBe("BACKUP");
+  });
+
+  it("still needs SSO_ENABLED for SSO, then allows it on any plan", () => {
+    vi.stubEnv("SSO_ENABLED", "");
+    expect(canUseSso(freeUser)).toBe(false);
+    vi.stubEnv("SSO_ENABLED", "true");
+    expect(canUseSso(freeUser)).toBe(true);
+    vi.unstubAllEnvs();
   });
 });

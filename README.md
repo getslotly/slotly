@@ -55,6 +55,9 @@ Built with Next.js (App Router), TypeScript, Tailwind CSS, Prisma, and Supabase 
 
 This gets Slotly running on your machine in about 5 minutes, using a local Supabase stack.
 
+Self-hosted installs include every feature for every account. Plans and billing apply only to the hosted
+service at getslotly.io.
+
 ### Prerequisites
 
 - **Node.js 22+** (24 recommended; see `.nvmrc`) and npm

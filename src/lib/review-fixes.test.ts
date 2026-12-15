@@ -1,7 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 AZR Tech-Solutions, LLC
 
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+
+// These tests cover the hosted service's plans. Self-hosted installs pass every plan check (see plans.test.ts).
+beforeEach(() => {
+  process.env.NEXT_PUBLIC_HOSTED = "true";
+});
+afterAll(() => {
+  delete process.env.NEXT_PUBLIC_HOSTED;
+});
 
 const mocks = vi.hoisted(() => ({
   requireMobileUser: vi.fn(),
