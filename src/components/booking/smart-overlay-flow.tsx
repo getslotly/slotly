@@ -336,7 +336,7 @@ export function SmartOverlayFlow({
   }
 
   return (
-    <div className="grid gap-6 pb-24 lg:grid-cols-[280px_1fr_280px] lg:gap-8 lg:pb-0">
+    <div className="grid gap-6 pb-24 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-8 lg:pb-0 xl:grid-cols-[240px_minmax(0,1fr)_240px]">
       <aside className="space-y-5">
         <div className="flex items-center gap-3">
           <Avatar image={hostImage} initials={hostInitial} size={40} alt={hostName} />
@@ -523,7 +523,7 @@ export function SmartOverlayFlow({
         </label>
       </aside>
 
-      <section className="space-y-4">
+      <section className="space-y-4 lg:row-span-2 xl:row-span-1">
         <div className="flex items-center justify-between">
           <div>
             <p className="text-xs uppercase tracking-wider text-slate-500">

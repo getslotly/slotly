@@ -190,7 +190,14 @@ docker compose up -d --build       # app on :3000, plus the job scheduler
 The Compose file runs the Slotly app, a migration job, and the scheduler. It does **not** run Supabase
 itself: point it at Supabase Cloud, or at your own
 [self-hosted Supabase](https://supabase.com/docs/guides/self-hosting/docker). `NEXT_PUBLIC_*` values are
-baked in at build time, so rebuild after changing them. Put a reverse proxy with TLS (Caddy, nginx,
+baked in at build time, so rebuild after changing them.
+
+> **Trying Compose with a local `supabase start`?** Inside a container, `127.0.0.1` is the container
+> itself. Use `host.docker.internal` in `DATABASE_URL` and `DIRECT_URL`, and set
+> `NEXT_PUBLIC_SUPABASE_URL` to your machine's network address (for example
+> `http://192.168.1.20:54321`; on macOS, `ipconfig getifaddr en0` prints it), because both your
+> browser and the app container must reach it. With `127.0.0.1`, pages load but sign-in fails with
+> "fetch failed". Put a reverse proxy with TLS (Caddy, nginx,
 Traefik) in front of port 3000.
 
 **Your own legal terms.** If you run Slotly for others, you're responsible for your own Terms of

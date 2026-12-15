@@ -73,7 +73,7 @@ export function WeekGrid({
 
   return (
     <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
-      <div className="grid min-w-[760px] grid-cols-[64px_repeat(7,minmax(0,1fr))]">
+      <div className="grid min-w-[640px] grid-cols-[64px_repeat(7,minmax(0,1fr))]">
         <div className="border-b border-r border-slate-200 bg-slate-50/60 px-2 py-3 text-[10px] uppercase tracking-wider text-slate-500">
           {guestTz.split("/").slice(-1)[0]?.replace("_", " ")}
         </div>

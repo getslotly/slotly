@@ -10,9 +10,13 @@
 #   docker compose run --rm migrate
 #   docker compose up -d --build
 #
-# Note: when using a local `supabase start` from inside Docker, use
-# host.docker.internal instead of 127.0.0.1 in DATABASE_URL / DIRECT_URL, and set
-# NEXT_PUBLIC_SUPABASE_URL to an address your *browser* can reach.
+# Note: when using a local `supabase start`, 127.0.0.1 inside a container is the
+# container itself, not your machine. So:
+#   - DATABASE_URL / DIRECT_URL: use host.docker.internal instead of 127.0.0.1.
+#   - NEXT_PUBLIC_SUPABASE_URL: both your browser and the app container must reach
+#     it, so use your machine's network address, e.g. http://192.168.1.20:54321
+#     (macOS: `ipconfig getifaddr en0`). With 127.0.0.1 pages load but sign-in fails
+#     with "fetch failed". Rebuild after changing it (it is baked in at build time).
 
 services:
   app:
