@@ -809,6 +809,8 @@ function ConfirmStep({
   const [notes, setNotes] = useState("");
   const [discountCode, setDiscountCode] = useState("");
   const [customAnswers, setCustomAnswers] = useState<Record<string, string>>({});
+  // File names of uploaded attachments, by question. The answer itself is a private reference.
+  const [attachmentNames, setAttachmentNames] = useState<Record<string, string>>({});
   const [uploadingQuestionId, setUploadingQuestionId] = useState<string | null>(
     null,
   );
@@ -898,14 +900,16 @@ function ConfirmStep({
         body: form,
       });
       const data = (await res.json().catch(() => null)) as {
-        url?: string;
+        attachment?: string;
+        name?: string;
         error?: string;
       } | null;
-      if (!res.ok || !data?.url) {
+      if (!res.ok || !data?.attachment) {
         throw new Error(data?.error ?? "Could not upload attachment.");
       }
-      const uploadedUrl = data.url;
-      setCustomAnswers((current) => ({ ...current, [question.id]: uploadedUrl }));
+      const attachment = data.attachment;
+      setCustomAnswers((current) => ({ ...current, [question.id]: attachment }));
+      setAttachmentNames((current) => ({ ...current, [question.id]: data.name ?? file.name }));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not upload attachment.");
     } finally {
@@ -1106,14 +1110,9 @@ function ConfirmStep({
                   </p>
                 ) : customAnswers[question.id] ? (
                   <div className="flex flex-wrap items-center gap-2 text-xs">
-                    <a
-                      href={customAnswers[question.id]}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="font-medium text-[#315CF6] underline-offset-4 hover:underline"
-                    >
-                      Attachment uploaded
-                    </a>
+                    <span className="font-medium text-slate-900">
+                      Uploaded{attachmentNames[question.id] ? `: ${attachmentNames[question.id]}` : ""}
+                    </span>
                     <button
                       type="button"
                       className="text-muted-foreground hover:text-slate-900"

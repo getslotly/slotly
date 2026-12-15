@@ -5,6 +5,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { addDays, addMinutes } from "date-fns";
 import { prisma } from "@/lib/prisma";
+import { formatCustomAnswersForHost, isAttachmentForQuestion } from "@/lib/booking-attachments";
 import { emailDomain, logAuditEvent } from "@/lib/audit-log";
 import {
   sendBookingConfirmation,
@@ -215,7 +216,7 @@ export async function POST(req: Request) {
         { status: 400 },
       );
     }
-    if (answer && question.type === "FILE" && !isSlotlyAttachmentUrl(answer)) {
+    if (answer && question.type === "FILE" && !isAttachmentForQuestion(answer, eventType.id, question.id)) {
       return NextResponse.json(
         { error: `Upload a valid attachment for: ${question.label}` },
         { status: 400 },
@@ -654,7 +655,7 @@ export async function POST(req: Request) {
         `Invitee: ${booking.guestName} <${booking.guestEmail}>`,
         ...formatAdditionalGuests(booking.additionalGuestEmails),
         booking.notes ? `Notes: ${booking.notes}` : null,
-        ...formatCustomAnswers(eventType.customQuestions, customAnswers),
+        ...formatCustomAnswersForHost(booking.id, eventType.customQuestions, customAnswers),
         ``,
         `Booking page: ${bookingLink(host.username, eventType.slug)}`,
       ]
@@ -700,7 +701,7 @@ export async function POST(req: Request) {
         `Invitee: ${booking.guestName} <${booking.guestEmail}>`,
         ...formatAdditionalGuests(booking.additionalGuestEmails),
         booking.notes ? `Notes: ${booking.notes}` : null,
-        ...formatCustomAnswers(eventType.customQuestions, customAnswers),
+        ...formatCustomAnswersForHost(booking.id, eventType.customQuestions, customAnswers),
         ``,
         `Booking page: ${bookingLink(host.username, eventType.slug)}`,
       ]
@@ -742,7 +743,7 @@ export async function POST(req: Request) {
           `Invitee: ${booking.guestName} <${booking.guestEmail}>`,
           ...formatAdditionalGuests(booking.additionalGuestEmails),
           booking.notes ? `Notes: ${booking.notes}` : null,
-          ...formatCustomAnswers(eventType.customQuestions, customAnswers),
+          ...formatCustomAnswersForHost(booking.id, eventType.customQuestions, customAnswers),
           ``,
           `Booking page: ${bookingLink(host.username, eventType.slug)}`,
         ]
@@ -950,18 +951,6 @@ export async function POST(req: Request) {
   }
 }
 
-function formatCustomAnswers(
-  questions: Array<{ id: string; label: string }>,
-  answers: Record<string, string>,
-) {
-  const lines = questions
-    .map((question) => {
-      const answer = answers[question.id]?.trim();
-      return answer ? `${question.label}: ${answer}` : null;
-    })
-    .filter((line): line is string => Boolean(line));
-  return lines.length ? ["", "Custom answers:", ...lines] : [];
-}
 
 function normalizeAdditionalGuestEmails(
   emails: string[] | undefined,
@@ -1073,18 +1062,3 @@ function isValidHttpUrl(value: string) {
   }
 }
 
-function isSlotlyAttachmentUrl(value: string) {
-  try {
-    const url = new URL(value);
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    if (!supabaseUrl) return false;
-    const supabaseHost = new URL(supabaseUrl).host;
-    return (
-      url.protocol === "https:" &&
-      url.host === supabaseHost &&
-      url.pathname.includes("/storage/v1/object/public/booking-attachments/")
-    );
-  } catch {
-    return false;
-  }
-}
