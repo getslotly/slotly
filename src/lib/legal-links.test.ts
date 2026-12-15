@@ -11,6 +11,10 @@ vi.mock("next/link", () => ({
 }));
 vi.mock("@/lib/supabase/client", () => ({ createClient: vi.fn() }));
 
+// Each test re-imports the login, terms, privacy and DPA pages from a clean module cache, which can take
+// more than the default 5 s on a busy machine (it timed out in the pre-commit hook). Give this file 20 s.
+vi.setConfig({ testTimeout: 20_000 });
+
 async function load(env: Record<string, string>) {
   vi.resetModules();
   vi.unstubAllEnvs();
