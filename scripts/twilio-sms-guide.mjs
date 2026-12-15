@@ -51,10 +51,8 @@ for (const check of checks) {
 console.log("");
 
 console.log("Verify after adding values:");
-console.log("vercel env pull .env.local --environment=production --yes");
-console.log("npm run launch:env");
-console.log("npm run launch:ready");
+console.log("Redeploy, then open /admin/setup on your deployment (signed in as a super admin).");
 console.log("");
 console.log("Runtime verification:");
-console.log("- Settings > Production readiness should show SMS reminders as Ready.");
+console.log("- /admin/setup should show SMS reminders as Ready.");
 console.log("- Enable an SMS reminder workflow, book with a phone number, and confirm Twilio logs the message.");

@@ -19,7 +19,6 @@
     "email:delivery": "node scripts/email-delivery-guide.mjs",
     "resend:domain": "node scripts/resend-domain-check.mjs",
     "stripe:billing": "node scripts/stripe-billing-guide.mjs",
-    "supabase:service-role": "node scripts/supabase-service-role-guide.mjs",
     "twilio:sms": "node scripts/twilio-sms-guide.mjs",
     "upstash:rate-limit": "node scripts/upstash-rate-limit-guide.mjs",
     "test": "vitest run",

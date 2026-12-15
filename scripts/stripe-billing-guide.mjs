@@ -84,10 +84,8 @@ console.log("vercel env add STRIPE_APPLICATION_FEE_PERCENT production");
 console.log("");
 
 console.log("Verify after adding values:");
-console.log("vercel env pull .env.local --environment=production --yes");
-console.log("npm run launch:env");
-console.log("npm run launch:ready");
+console.log("Redeploy, then open /admin/setup on your deployment (signed in as a super admin).");
 console.log("");
 console.log("Runtime verification:");
-console.log("- Settings > Production readiness should show Payments as Ready after a connected host completes onboarding.");
+console.log("- /admin/setup should show Payments as Ready after a connected host completes onboarding.");
 console.log("- A paid event type should redirect invitees to Stripe Checkout before confirmation.");
