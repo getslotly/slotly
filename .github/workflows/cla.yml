@@ -1,0 +1,53 @@
+# CLA Assistant Lite: asks first-time contributors to sign CLA.md on their pull request.
+# https://github.com/contributor-assistant/github-action
+#
+# Setup notes:
+# - Signatures are committed to signatures/version1/cla.json on the `cla-signatures`
+#   branch. That branch must NOT be protected (main will be), so the bot can push to it.
+#   The action creates the branch/file on first run if needed; if it doesn't, create an
+#   empty `cla-signatures` branch from main once.
+# - If CLA.md changes materially, bump to signatures/version2/cla.json so everyone re-signs.
+# - pull_request_target runs with write access in the base repo context. This workflow
+#   never checks out or runs PR code. Keep it that way.
+
+name: "CLA Assistant"
+
+on:
+  issue_comment:
+    types: [created]
+  pull_request_target:
+    types: [opened, closed, synchronize]
+
+permissions:
+  actions: write
+  contents: write
+  pull-requests: write
+  statuses: write
+
+jobs:
+  CLAAssistant:
+    runs-on: ubuntu-latest
+    steps:
+      - name: "CLA Assistant"
+        # Comments only count on pull requests, never on plain issues.
+        if: (github.event_name == 'issue_comment' && github.event.issue.pull_request && (github.event.comment.body == 'recheck' || github.event.comment.body == 'I have read the CLA Document and I hereby sign the CLA')) || github.event_name == 'pull_request_target'
+        # Pinned to the commit for v2.6.1
+        uses: contributor-assistant/github-action@ca4a40a7d1004f18d9960b404b97e5f30a505a08
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          # version1 = CLA.md "Version 1.0". Change both together.
+          path-to-signatures: "signatures/version1/cla.json"
+          path-to-document: "https://github.com/getslotly/slotly/blob/main/CLA.md"
+          branch: "cla-signatures"
+          # Maintainers covered by the copyright holder, plus bots. Add new maintainers'
+          # GitHub usernames here (comma-separated).
+          allowlist: "jamshedq,dependabot[bot],github-actions[bot],renovate[bot]"
+          custom-notsigned-prcomment: >-
+            Thanks for your contribution! Before we can merge it, please sign our
+            [Contributor License Agreement](https://github.com/getslotly/slotly/blob/main/CLA.md).
+            It lets us offer Slotly under both the AGPL and a commercial license, which funds
+            development. You keep the copyright to your work. To sign, reply to this pull
+            request with the sentence below.
+          custom-allsigned-prcomment: "All contributors have signed the CLA. Thank you! ✅"
+          lock-pullrequest-aftermerge: false

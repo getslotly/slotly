@@ -1,0 +1,53 @@
+# Supabase CLI config for LOCAL development (`supabase start`).
+# For a hosted Supabase project, set the equivalent options in the Supabase dashboard
+# (Authentication → URL Configuration / Providers) instead.
+project_id = "slotly"
+
+[auth]
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://localhost:3000/**"]
+
+[auth.email]
+enable_signup = true
+double_confirm_changes = true
+# Locally, confirmation emails land in Mailpit (http://127.0.0.1:54324).
+# Set to false to skip email confirmation while developing.
+enable_confirmations = true
+secure_password_change = false
+max_frequency = "1m0s"
+otp_length = 8
+otp_expiry = 3600
+
+# Slotly-branded auth emails (supabase/templates/README.md explains copying them to the hosted project).
+[auth.email.template.confirmation]
+subject = "Confirm your Slotly account"
+content_path = "./supabase/templates/confirmation.html"
+
+[auth.email.template.invite]
+subject = "You've been invited to Slotly"
+content_path = "./supabase/templates/invite.html"
+
+[auth.email.template.magic_link]
+subject = "Your Slotly sign-in link"
+content_path = "./supabase/templates/magic_link.html"
+
+[auth.email.template.email_change]
+subject = "Confirm your new Slotly email"
+content_path = "./supabase/templates/email_change.html"
+
+[auth.email.template.recovery]
+subject = "Reset your Slotly password"
+content_path = "./supabase/templates/recovery.html"
+
+[auth.email.template.reauthentication]
+subject = "Your Slotly verification code"
+content_path = "./supabase/templates/reauthentication.html"
+
+# "Sign in with Google" (separate from the Google Calendar integration).
+# To enable: set enabled = true and export SUPABASE_AUTH_GOOGLE_CLIENT_ID and
+# SUPABASE_AUTH_GOOGLE_SECRET before `supabase start`.
+[auth.external.google]
+enabled = false
+client_id = "env(SUPABASE_AUTH_GOOGLE_CLIENT_ID)"
+secret = "env(SUPABASE_AUTH_GOOGLE_SECRET)"
+skip_nonce_check = false

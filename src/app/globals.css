@@ -1,0 +1,110 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Copyright (c) 2026 AZR Tech-Solutions, LLC */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 0 0% 9%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 9%;
+    --primary: 229 92% 58%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 221 100% 97%;
+    --secondary-foreground: 0 0% 9%;
+    --muted: 221 100% 98%;
+    --muted-foreground: 215 16% 45%;
+    --accent: 220 100% 96%;
+    --accent-foreground: 229 92% 38%;
+    --destructive: 0 75% 50%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 219 76% 91%;
+    --input: 219 76% 91%;
+    --ring: 229 92% 58%;
+    --radius: 0.625rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html,
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "rlig" 1, "calt" 1, "ss01" 1;
+  }
+  ::selection {
+    @apply bg-blue-500/15 text-blue-950;
+  }
+}
+
+@layer utilities {
+  .gradient-mesh {
+    background-image:
+      radial-gradient(at 12% 10%, rgba(91, 140, 255, 0.5) 0px, transparent 55%),
+      radial-gradient(at 85% 5%, rgba(49, 92, 246, 0.42) 0px, transparent 55%),
+      radial-gradient(at 72% 58%, rgba(37, 99, 235, 0.22) 0px, transparent 50%),
+      radial-gradient(at 18% 80%, rgba(37, 99, 235, 0.32) 0px, transparent 55%),
+      radial-gradient(at 95% 78%, rgba(147, 180, 255, 0.26) 0px, transparent 50%);
+    animation: gradient-shift 18s ease-in-out infinite alternate;
+  }
+
+  @keyframes gradient-shift {
+    0% {
+      background-position: 0% 0%, 100% 0%, 70% 50%, 0% 100%, 100% 80%;
+    }
+    50% {
+      background-position: 8% 12%, 90% 4%, 60% 60%, 14% 90%, 88% 70%;
+    }
+    100% {
+      background-position: 2% 4%, 96% 12%, 64% 56%, 8% 84%, 92% 72%;
+    }
+  }
+
+  .text-gradient-stripe {
+    background: linear-gradient(
+      90deg,
+      #5b8cff 0%,
+      #315cf6 42%,
+      #2563eb 68%,
+      #1d4ed8 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .bg-dotted {
+    background-image: radial-gradient(
+      circle at 1px 1px,
+      rgba(15, 23, 42, 0.06) 1px,
+      transparent 0
+    );
+    background-size: 20px 20px;
+  }
+
+  .bg-slotly-grid {
+    background-image:
+      linear-gradient(rgba(49, 92, 246, 0.075) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(49, 92, 246, 0.075) 1px, transparent 1px);
+    background-size: 28px 28px;
+    background-position: center top;
+  }
+
+  .bg-slotly-grid-fade {
+    mask-image:
+      linear-gradient(to bottom, black 0%, black 52%, transparent 100%),
+      linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%);
+    mask-composite: intersect;
+    -webkit-mask-image:
+      linear-gradient(to bottom, black 0%, black 52%, transparent 100%),
+      linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%);
+    -webkit-mask-composite: source-in;
+  }
+}

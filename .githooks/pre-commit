@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (c) 2026 AZR Tech-Solutions, LLC
+#
+# Runs before every commit and blocks it if the typecheck, the tests or the
+# secret scan fail. Installed by `npm install` (the "prepare" script points
+# git's core.hooksPath at .githooks). Emergency bypass: git commit --no-verify
+set -uo pipefail
+cd "$(git rev-parse --show-toplevel)" || exit 1
+
+block() {
+  echo ""
+  echo "pre-commit: $1, commit blocked."
+  exit 1
+}
+
+echo "pre-commit: typecheck"
+npx tsc --noEmit -p . || block "typecheck failed"
+
+echo "pre-commit: tests"
+npx vitest run --reporter=dot || block "tests failed"
+
+echo "pre-commit: secret scan (staged changes)"
+command -v gitleaks >/dev/null 2>&1 \
+  || block "gitleaks is not installed (https://github.com/gitleaks/gitleaks#installing)"
+gitleaks git --pre-commit --staged --config .gitleaks.toml --redact --no-banner \
+  || block "gitleaks found a possible secret in the staged changes"
+
+echo "pre-commit: all checks passed"

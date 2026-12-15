@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and ideas
+    url: https://github.com/getslotly/slotly/discussions
+    about: Ask questions and discuss ideas with the community.
+  - name: Security vulnerability
+    url: https://github.com/getslotly/slotly/security/advisories/new
+    about: Report security issues privately. Please don't open a public issue.
+  - name: Hosted Slotly (getslotly.io) support
+    url: https://getslotly.io
+    about: Using the hosted version? Get help from your dashboard.

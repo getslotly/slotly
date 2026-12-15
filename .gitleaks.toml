@@ -1,0 +1,10 @@
+# Secret-scanning config used by CI (.github/workflows/ci.yml) and for local runs:
+#   gitleaks git --config .gitleaks.toml --redact
+title = "Slotly gitleaks config"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Documentation placeholders in the API docs (e.g. sk_slotly_live_xxx). Real keys never end in x's."
+regexes = ['''^(sk|scim)_slotly_(live_|test_)?x+$''']

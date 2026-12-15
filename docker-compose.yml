@@ -1,0 +1,57 @@
+# Slotly with Docker Compose.
+#
+# This runs the Slotly app, a one-off migration job, and a small scheduler for
+# background jobs. It does NOT run Supabase itself. Point it at either:
+#   - a Supabase Cloud project (free tier works), or
+#   - a local Supabase started with `supabase start` (see README).
+#
+# Usage:
+#   cp .env.example .env        # fill in values (Compose reads .env automatically)
+#   docker compose run --rm migrate
+#   docker compose up -d --build
+#
+# Note: when using a local `supabase start` from inside Docker, use
+# host.docker.internal instead of 127.0.0.1 in DATABASE_URL / DIRECT_URL, and set
+# NEXT_PUBLIC_SUPABASE_URL to an address your *browser* can reach.
+
+services:
+  app:
+    build:
+      context: .
+      target: runner
+      args:
+        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL}
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY}
+        NEXT_PUBLIC_MARKETING_URL: ${NEXT_PUBLIC_MARKETING_URL:-http://localhost:3000}
+        NEXT_PUBLIC_BOOKING_URL: ${NEXT_PUBLIC_BOOKING_URL:-http://localhost:3000}
+        NEXT_PUBLIC_HOSTED: ${NEXT_PUBLIC_HOSTED:-}
+        LEGAL_TERMS_URL: ${LEGAL_TERMS_URL:-}
+        LEGAL_PRIVACY_URL: ${LEGAL_PRIVACY_URL:-}
+    env_file: .env
+    ports:
+      - "${SLOTLY_PORT:-3000}:3000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+  migrate:
+    build:
+      context: .
+      target: migrate
+    env_file: .env
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    profiles: ["tools"]
+
+  # Calls Slotly's background-job endpoints on a schedule (replaces Vercel Cron).
+  scheduler:
+    image: curlimages/curl:8.11.1
+    env_file: .env
+    environment:
+      SLOTLY_INTERNAL_URL: http://app:3000
+    entrypoint: ["/bin/sh", "/scheduler.sh"]
+    volumes:
+      - ./scripts/scheduler.sh:/scheduler.sh:ro
+    depends_on:
+      - app
+    restart: unless-stopped
