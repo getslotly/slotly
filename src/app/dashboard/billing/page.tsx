@@ -6,6 +6,7 @@ import { CreditCard, Wallet } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { billingExempt } from "@/lib/billing-trial";
+import { isStripeConnectConfigured } from "@/lib/integrations";
 import { canUsePaidBookings } from "@/lib/plans";
 import { Button } from "@/components/ui/button";
 
@@ -150,7 +151,8 @@ export default async function BillingPage({
         )}
       </section>
 
-      {canUsePaidBookings(user) ? (
+      {canUsePaidBookings(user) &&
+      (isStripeConnectConfigured() || user.stripeConnectAccountId) ? (
         <section className="rounded-xl border border-[#DCE8FF] bg-white p-5 shadow-sm shadow-blue-950/[0.03]">
           <div className="flex items-start gap-3">
             <span className="grid h-10 w-10 place-items-center rounded-lg bg-[#EEF4FF] text-[#315CF6]">

@@ -10,6 +10,7 @@ import {
   utmAttributionFromSearchParams,
 } from "@/lib/booking-page-analytics";
 import { SmartOverlayFlow } from "@/components/booking/smart-overlay-flow";
+import { guestCalendarProviders } from "@/lib/integrations";
 import { SlotlyWordmark } from "@/components/brand/slotly-wordmark";
 import { canUseBranding } from "@/lib/plans";
 import { displayBookingPath } from "@/lib/urls";
@@ -152,6 +153,7 @@ export default async function PublicBookingPage({
           </section>
         ) : null}
         <SmartOverlayFlow
+          guestCalendars={guestCalendarProviders()}
           username={user.username}
           slug={eventType.slug}
           hostName={hostName}
