@@ -3,6 +3,7 @@
 
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { GUEST_EMAIL_ERROR, additionalGuestEmailsSchema } from "@/lib/guest-emails";
 import { apiAuthErrorResponse, requireApiUser } from "@/lib/api-keys";
 import { prisma } from "@/lib/prisma";
 
@@ -18,8 +19,8 @@ const CreateSchema = z.object({
   eventTypeId: z.string().min(1),
   startTime: z.string().datetime(),
   guestName: z.string().min(1).max(120),
-  guestEmail: z.string().email(),
-  additionalGuestEmails: z.array(z.string().email()).max(10).optional(),
+  guestEmail: z.string().email(GUEST_EMAIL_ERROR),
+  additionalGuestEmails: additionalGuestEmailsSchema.optional(),
   guestTz: z.string().min(1),
   notes: z.string().max(1000).optional(),
   customAnswers: z.record(z.string(), z.string().max(500)).optional(),
