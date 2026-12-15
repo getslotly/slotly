@@ -43,7 +43,8 @@ model User {
   bookingRetentionDays Int?
   /// Seats bought on the Team plan (Stripe subscription quantity). Null means no paid Team subscription.
   teamSeats Int?
-  calendarFeedToken String   @unique @default(cuid())
+  /// Set by the app with secureToken() (32 random bytes). Older rows keep their original value.
+  calendarFeedToken String   @unique
   timezone         String   @default("UTC")
   role             UserRole @default(USER)
   plan             UserPlan @default(FREE)
@@ -651,9 +652,11 @@ model Booking {
   startTime       DateTime
   endTime         DateTime
   status          BookingStatus @default(CONFIRMED)
-  cancelToken     String        @unique @default(cuid())
-  rescheduleToken String        @unique @default(cuid())
-  approvalToken   String        @unique @default(cuid())
+  /// cancelToken, rescheduleToken and approvalToken are set by the app with bookingTokens() (32 random bytes each).
+  /// Bookings made before that keep their original tokens, which still work.
+  cancelToken     String        @unique
+  rescheduleToken String        @unique
+  approvalToken   String        @unique
   googleEventId   String?
   outlookEventId  String?
   zoomMeetingId   String?
