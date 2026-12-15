@@ -613,15 +613,16 @@ export function SmartOverlayFlow({
             <h3 className="text-sm font-medium text-slate-900">Top picks</h3>
           </div>
           <p className="mt-1 text-xs text-slate-500">
-            Ranked by the host as ideal windows
-            {overlay ? ", filtered to your free time" : ""}.
+            The earliest open times this week, the host&apos;s preferred hours first
+            {overlay ? ", that fit your calendar" : ""}.
           </p>
         </div>
         <div className="space-y-2">
           {rankedTop.length === 0 ? (
             <div className="rounded-md border border-dashed border-slate-200 bg-slate-50 p-4 text-xs text-slate-500">
-              No mutual ideal windows this week. Try the next week or turn the
-              overlay off to see all options.
+              {overlay
+                ? "No open times this week fit your calendar. Try the next week or turn the overlay off to see all options."
+                : "No open times this week. Try the next week."}
             </div>
           ) : (
             rankedTop.map((s) => {

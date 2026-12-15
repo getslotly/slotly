@@ -142,8 +142,12 @@ That's it. To see a working booking page:
 1. **Dashboard → Availability**: check the time zone (it defaults to your browser's) and your hours,
    then click **Save availability**. A new account offers no times until availability is saved once.
 2. **Dashboard → Event Types → New**: create an event type.
-3. Open `http://localhost:3000/<your-username>/<event-slug>` and book a slot. Without Resend,
-   confirmation emails are printed in the `npm run dev` terminal.
+3. Open your booking page: **Dashboard → Event Types** lists each event type's link
+   (`localhost:3000/<your-username>/<event-slug>`), and **Preview** opens it. Book a slot. Without
+   Resend, confirmation emails are printed in the `npm run dev` terminal.
+
+Your username is made from your name (or your email) when you sign up. See or change it in
+**Dashboard → Settings → Profile**.
 
 ### Background jobs
 
@@ -153,7 +157,7 @@ They reject every request until `CRON_SECRET` is set to a random value of at lea
 | Endpoint | Suggested schedule | What it does |
 |---|---|---|
 | `/api/workflows/webhook-retries` | every 5 minutes | Retries failed webhook deliveries |
-| `/api/workflows/reminders` | every 5 minutes | Sends booking reminder emails and SMS |
+| `/api/workflows/reminders` | every 10 minutes | Sends booking reminder emails and SMS |
 | `/api/workflows/data-retention` | daily | Purges data past its retention window |
 | `/api/workflows/deletion-requests` | daily | Reminds admins about open account-deletion requests until they are handled |
 | `/api/workflows/billing-reminders` | hourly | Sends subscription trial reminders (only with Stripe billing set up) |
@@ -163,7 +167,7 @@ They reject every request until `CRON_SECRET` is set to a random value of at lea
 - **Anywhere else:** use cron, for example:
   ```cron
   */5 * * * * curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" https://your-slotly/api/workflows/webhook-retries
-  */5 * * * * curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" https://your-slotly/api/workflows/reminders
+  */10 * * * * curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" https://your-slotly/api/workflows/reminders
   0 8 * * *   curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" https://your-slotly/api/workflows/data-retention
   0 14 * * *  curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" https://your-slotly/api/workflows/deletion-requests
   17 * * * *  curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" https://your-slotly/api/workflows/billing-reminders
