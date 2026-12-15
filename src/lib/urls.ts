@@ -80,6 +80,10 @@ export function isPublicBookingPath(pathname: string): boolean {
       /^\/api\/bookings\/?$/.test(pathname) ||
       /^\/api\/team-slots\/week\/?$/.test(pathname) ||
       /^\/api\/team-bookings\/?$/.test(pathname) ||
+      // The mobile app calls the API on the booking domain. A redirect to the marketing domain
+      // would drop its Authorization header (cross-origin), so serve these routes here too.
+      // They authenticate with a bearer token only, never cookies.
+      /^\/api\/mobile(?:\/|$)/.test(pathname) ||
       /^\/embed\/[^/]+\/[^/]+\/?$/.test(pathname)
     );
   }

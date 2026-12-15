@@ -13,12 +13,15 @@ describe("booking-domain public paths", () => {
     expect(isPublicBookingPath("/api/slots/week")).toBe(true);
     expect(isPublicBookingPath("/api/team-bookings")).toBe(true);
     expect(isPublicBookingPath("/booking/success")).toBe(true);
+    expect(isPublicBookingPath("/api/mobile/me")).toBe(true);
+    expect(isPublicBookingPath("/api/mobile/bookings/abc/cancel")).toBe(true);
   });
 
   it("blocks private app and asset paths on the booking domain", () => {
     expect(isPublicBookingPath("/dashboard")).toBe(false);
     expect(isPublicBookingPath("/login")).toBe(false);
     expect(isPublicBookingPath("/api/account/export")).toBe(false);
+    expect(isPublicBookingPath("/api/mobilex")).toBe(false);
     expect(isPublicBookingPath("/_next/static/app.js")).toBe(false);
     expect(isPublicBookingPath("/favicon.ico")).toBe(false);
   });
