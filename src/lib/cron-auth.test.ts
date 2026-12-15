@@ -1,7 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 AZR Tech-Solutions, LLC
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+const timingSafeEqual = vi.hoisted(() => vi.fn());
+vi.mock("node:crypto", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("node:crypto")>();
+  timingSafeEqual.mockImplementation(actual.timingSafeEqual);
+  return { ...actual, default: { ...actual, timingSafeEqual }, timingSafeEqual };
+});
+
 import { authorizeCron } from "./cron-auth";
 
 // Long enough to pass the strength check; obviously not a real secret.
@@ -38,5 +46,21 @@ describe("authorizeCron", () => {
     process.env.CRON_SECRET = SECRET;
     expect(authorizeCron(req({ authorization: `Bearer ${SECRET}` }))).toBeNull();
     expect(authorizeCron(req({ "x-cron-secret": SECRET }))).toBeNull();
+  });
+
+  it("compares fixed-length digests in constant time", () => {
+    process.env.CRON_SECRET = SECRET;
+    for (const [token, ok] of [
+      [SECRET, true],
+      [SECRET.slice(0, -1) + "b", false], // same length
+      ["short", false],
+      [SECRET + "-longer", false],
+    ] as const) {
+      timingSafeEqual.mockClear();
+      expect(authorizeCron(req({ authorization: `Bearer ${token}` })) === null, token).toBe(ok);
+      expect(timingSafeEqual, token).toHaveBeenCalledTimes(1);
+      const [a, b] = timingSafeEqual.mock.calls[0] as [Buffer, Buffer];
+      expect([a.length, b.length], token).toEqual([32, 32]);
+    }
   });
 });
