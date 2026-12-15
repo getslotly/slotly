@@ -11,9 +11,10 @@ const BodySchema = z.object({
   windowMinutes: z.number().int().min(1).max(60).optional(),
 });
 
-// Vercel Cron calls GET every 10 minutes. The 15-minute window overlaps the next run so
-// late cron starts never leave a gap; each booking/rule pair is sent at most once
-// (workflow deliveries are recorded and excluded on later runs).
+// The job runs every 10 minutes (Vercel Cron calls GET; the README's cron lines and the
+// Docker scheduler POST). The 15-minute window overlaps the next run so late starts never
+// leave a gap; each booking/rule pair is sent at most once (workflow deliveries are recorded
+// and excluded on later runs).
 const CRON_WINDOW_MINUTES = 15;
 
 export async function GET(req: Request) {
@@ -39,7 +40,7 @@ export async function POST(req: Request) {
 
   const result = await processBookingReminders({
     now: parsed.data.now ? new Date(parsed.data.now) : new Date(),
-    windowMinutes: parsed.data.windowMinutes ?? 10,
+    windowMinutes: parsed.data.windowMinutes ?? CRON_WINDOW_MINUTES,
   });
 
   return NextResponse.json(result);
