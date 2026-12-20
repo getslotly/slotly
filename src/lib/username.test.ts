@@ -5,9 +5,42 @@ import { describe, expect, it } from "vitest";
 import {
   handleVariants,
   isReservedUsername,
+  normalizeUsername,
   signupHandleCandidates,
   validateUsername,
 } from "@/lib/username";
+
+describe("username format", () => {
+  it("trims whitespace and lowercases letters", () => {
+    expect(normalizeUsername("  JUNE-21\t")).toBe("june-21");
+    expect(validateUsername("  JUNE-21\t")).toEqual({
+      ok: true,
+      username: "june-21",
+    });
+  });
+
+  it.each(["abc", "a".repeat(30)])("accepts length boundary %s", (username) => {
+    expect(validateUsername(username)).toEqual({ ok: true, username });
+  });
+
+  it.each([
+    ["ab", "Must be at least 3 characters."],
+    ["a".repeat(31), "Must be 30 characters or fewer."],
+    ["ab--cd", "Hyphens can't appear consecutively."],
+  ])("explains why %s is invalid", (input, reason) => {
+    expect(validateUsername(input)).toEqual({ ok: false, reason });
+  });
+
+  it.each(["-abc", "abc-", "ab_cd", "ab cd", "abé"])(
+    "rejects an invalid character or separator in %s",
+    (input) => {
+      expect(validateUsername(input)).toEqual({
+        ok: false,
+        reason: "Only lowercase letters, digits, and hyphens. Can't start or end with a hyphen.",
+      });
+    },
+  );
+});
 
 describe("reserved handles", () => {
   it.each([
