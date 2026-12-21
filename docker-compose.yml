@@ -57,5 +57,6 @@ services:
     volumes:
       - ./scripts/scheduler.sh:/scheduler.sh:ro
     depends_on:
-      - app
+      app:
+        condition: service_healthy
     restart: unless-stopped
