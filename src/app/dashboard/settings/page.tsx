@@ -40,6 +40,7 @@ import { hasZoomMeetingWriteScope } from "@/lib/zoom";
 import { ensureDefaultWorkflowRules } from "@/lib/workflows";
 import { BOOKING_HOST, MARKETING_URL } from "@/lib/urls";
 import { Button } from "@/components/ui/button";
+import { IS_HOSTED } from "@/lib/hosted";
 
 export const metadata = { title: "Settings" };
 
@@ -401,9 +402,11 @@ export default async function SettingsPage() {
                 </ul>
               </div>
             </div>
-            <Button asChild variant="outline" className="shrink-0">
-              <Link href="/pricing#pricing">See plans</Link>
-            </Button>
+            {IS_HOSTED ? (
+              <Button asChild variant="outline" className="shrink-0">
+                <Link href="/pricing#pricing">See plans</Link>
+              </Button>
+            ) : null}
           </div>
         </section>
       ) : null}

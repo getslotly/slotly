@@ -10,6 +10,7 @@ import { useRouter } from "next/navigation";
 import { ImagePlus, Loader2, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
+import { IS_HOSTED } from "@/lib/hosted";
 
 type Props = {
   canUseBranding: boolean;
@@ -166,7 +167,7 @@ export function CompanyLogoUpload({
               <Trash2 className="h-4 w-4" /> Remove
             </Button>
           ) : null}
-          {!canUseBranding ? (
+          {!canUseBranding && IS_HOSTED ? (
             <Button asChild variant="secondary">
               <Link href="/pricing#pricing">Upgrade</Link>
             </Button>

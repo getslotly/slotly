@@ -9,6 +9,7 @@ import { Loader2, Mail } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { IS_HOSTED } from "@/lib/hosted";
 
 type Props = {
   canUseBranding: boolean;
@@ -113,7 +114,7 @@ export function EmailSignatureCard({
           {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
           Save email template
         </Button>
-        {!canUseBranding ? (
+        {!canUseBranding && IS_HOSTED ? (
           <Button asChild variant="secondary">
             <Link href="/pricing#pricing">Upgrade</Link>
           </Button>

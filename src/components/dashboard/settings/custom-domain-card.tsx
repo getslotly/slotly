@@ -8,6 +8,7 @@ import Link from "next/link";
 import { CheckCircle2, Copy, Globe2, Loader2, RefreshCw, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { IS_HOSTED } from "@/lib/hosted";
 
 type CustomDomain = {
   domain: string | null;
@@ -205,9 +206,11 @@ export function CustomDomainCard({
       {!canUseCustomDomain ? (
         <div className="mt-4 rounded-lg border border-[#DCE8FF] bg-[#F8FBFF] p-3 text-sm text-muted-foreground">
           Custom domains require a paid workspace.
-          <Button asChild className="ml-3" size="sm" variant="outline">
-            <Link href="/pricing#pricing">Upgrade</Link>
-          </Button>
+          {IS_HOSTED ? (
+            <Button asChild className="ml-3" size="sm" variant="outline">
+              <Link href="/pricing#pricing">Upgrade</Link>
+            </Button>
+          ) : null}
         </div>
       ) : null}
 

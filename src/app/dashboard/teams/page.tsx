@@ -20,6 +20,7 @@ import { Input } from "@/components/ui/input";
 import { ensureDefaultOrganization } from "@/lib/organizations";
 import { RenameInlineControl } from "@/components/dashboard/rename-inline-control";
 import { TeamCalendarSharingToggle } from "@/components/dashboard/team-calendar-sharing-toggle";
+import { IS_HOSTED } from "@/lib/hosted";
 
 export const metadata = { title: "Teams" };
 
@@ -368,9 +369,11 @@ function TeamsUpgrade() {
             account a Team license.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Button asChild className="bg-[#315CF6] hover:bg-[#2563EB]">
-              <Link href="/pricing#pricing">See plans</Link>
-            </Button>
+            {IS_HOSTED ? (
+              <Button asChild className="bg-[#315CF6] hover:bg-[#2563EB]">
+                <Link href="/pricing#pricing">See plans</Link>
+              </Button>
+            ) : null}
             <Button asChild variant="outline">
               <Link href="/contact?topic=team">Talk to sales</Link>
             </Button>
