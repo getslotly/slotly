@@ -117,8 +117,6 @@ export async function PATCH(
   }
   const nextCollectPayment =
     parsed.data.collectPayment ?? existing.collectPayment;
-  const nextRequiresApproval =
-    parsed.data.requiresApproval ?? existing.requiresApproval;
   const nextPaymentAmount =
     parsed.data.paymentAmountCents !== undefined
       ? parsed.data.paymentAmountCents

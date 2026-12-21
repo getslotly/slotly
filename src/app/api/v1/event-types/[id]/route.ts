@@ -168,8 +168,6 @@ export async function PATCH(
   }
   const nextCollectPayment =
     eventTypeData.collectPayment ?? existing.collectPayment;
-  const nextRequiresApproval =
-    eventTypeData.requiresApproval ?? existing.requiresApproval;
   const nextPaymentAmount =
     eventTypeData.paymentAmountCents !== undefined
       ? eventTypeData.paymentAmountCents
