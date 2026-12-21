@@ -9,6 +9,7 @@ import { billingExempt } from "@/lib/billing-trial";
 import { isStripeConnectConfigured } from "@/lib/integrations";
 import { canUsePaidBookings } from "@/lib/plans";
 import { Button } from "@/components/ui/button";
+import { IS_HOSTED } from "@/lib/hosted";
 
 export const metadata = { title: "Billing" };
 
@@ -135,11 +136,13 @@ export default async function BillingPage({
                 </Link>
               </Button>
             ) : null}
-            <Button asChild variant={subscription ? "outline" : "default"}>
-              <Link href="/pricing">
-                {user.plan === "FREE" ? "See plans" : "Change plan"}
-              </Link>
-            </Button>
+            {IS_HOSTED ? (
+              <Button asChild variant={subscription ? "outline" : "default"}>
+                <Link href="/pricing">
+                  {user.plan === "FREE" ? "See plans" : "Change plan"}
+                </Link>
+              </Button>
+            ) : null}
             {liveSubscription && !subscription?.cancelAtPeriodEnd ? (
               <Button asChild variant="outline">
                 <Link href="/api/billing/portal?flow=cancel">
@@ -149,6 +152,11 @@ export default async function BillingPage({
             ) : null}
           </div>
         )}
+        {!IS_HOSTED ? (
+          <p className="mt-3 text-sm text-muted-foreground">
+            Plans are managed by your administrator.
+          </p>
+        ) : null}
       </section>
 
       {canUsePaidBookings(user) &&

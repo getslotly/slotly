@@ -9,6 +9,7 @@ import Link from "next/link";
 import { CheckCircle2, Copy, KeyRound, Loader2, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { IS_HOSTED } from "@/lib/hosted";
 
 type SsoConfig = {
   domain: string | null;
@@ -188,9 +189,11 @@ export function SsoCard({
       ) : !canUseSso ? (
         <div className="mt-4 rounded-lg border border-[#DCE8FF] bg-[#F8FBFF] p-3 text-sm text-muted-foreground">
           SAML SSO is available on the Team plan.
-          <Button asChild className="ml-3" size="sm" variant="outline">
-            <Link href="/pricing#pricing">Upgrade</Link>
-          </Button>
+          {IS_HOSTED ? (
+            <Button asChild className="ml-3" size="sm" variant="outline">
+              <Link href="/pricing#pricing">Upgrade</Link>
+            </Button>
+          ) : null}
         </div>
       ) : null}
 
