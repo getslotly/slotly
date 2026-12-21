@@ -37,6 +37,7 @@ export default function ApiDocsPage() {
             <DocAnchor href="#scim">SCIM</DocAnchor>
             <DocAnchor href="#webhooks">Webhooks</DocAnchor>
             <DocAnchor href="/docs/zapier-make">Zapier / Make</DocAnchor>
+            <DocAnchor href="#rate-limits">Rate limits</DocAnchor>
             <DocAnchor href="#errors">Errors</DocAnchor>
           </nav>
         </aside>
@@ -652,6 +653,38 @@ function verifySlotlyWebhook(rawBody, signatureHeader, secret) {
     }
   }
 }`}
+            />
+          </article>
+
+          <article
+            id="rate-limits"
+            className="scroll-mt-24 rounded-2xl border border-[#DCE8FF] bg-white p-6 shadow-sm shadow-blue-950/[0.03]"
+          >
+            <SectionLabel icon={<ShieldCheck className="h-4 w-4" />}>
+              Rate limits
+            </SectionLabel>
+            <div className="mt-3 space-y-3 text-sm leading-6 text-slate-600">
+              <p>
+                API-key requests under <code>/api/v1</code> allow 120 requests per minute per key by
+                default. Set <code>API_RATE_LIMIT_PER_MINUTE</code> to change it. Requests over the
+                limit return <code>429</code> with a <code>Retry-After: 60</code> header.
+              </p>
+              <p>
+                Public booking routes and <code>/api/v1</code> also use per-IP middleware limits:
+                20 booking writes and 180 slot reads per 10 minutes, and 300{" "}
+                <code>/api/v1</code> requests per 10 minutes. When{" "}
+                <code>UPSTASH_REDIS_REST_URL</code> and <code>UPSTASH_REDIS_REST_TOKEN</code> are
+                set, counters live in Upstash Redis and are shared across instances. Without them,
+                counters are kept in memory per instance. Responses carry{" "}
+                <code>X-RateLimit-Limit</code>, <code>X-RateLimit-Remaining</code> and{" "}
+                <code>X-RateLimit-Reset</code> (Unix seconds).
+              </p>
+            </div>
+            <CodeBlock
+              code={`HTTP/1.1 429 Too Many Requests
+Content-Type: application/json
+
+{"error":"Too many requests. Please wait a moment and try again."}`}
             />
           </article>
 
