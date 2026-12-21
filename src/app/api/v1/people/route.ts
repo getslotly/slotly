@@ -4,11 +4,7 @@
 import { NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { apiAuthErrorResponse, requireApiUser } from "@/lib/api-keys";
-import {
-  ContactWriteSchema,
-  normalizeContactData,
-  serializeContact,
-} from "@/lib/api-people";
+import { ContactWriteSchema, serializeContact } from "@/lib/api-people";
 import { prisma } from "@/lib/prisma";
 
 export async function GET(req: Request) {

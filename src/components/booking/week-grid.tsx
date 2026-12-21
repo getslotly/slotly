@@ -130,7 +130,6 @@ export function WeekGrid({
             <DayColumn
               key={key}
               dayKey={key}
-              date={d}
               guestTz={guestTz}
               slots={slots}
               busy={busyForDay}
@@ -148,7 +147,6 @@ export function WeekGrid({
 }
 
 function DayColumn({
-  date,
   guestTz,
   slots,
   busy,
@@ -159,7 +157,6 @@ function DayColumn({
   endHour,
 }: {
   dayKey: string;
-  date: Date;
   guestTz: string;
   slots: GridSlot[];
   busy: GridBusy[];

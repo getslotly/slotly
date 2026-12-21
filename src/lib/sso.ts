@@ -39,7 +39,7 @@ export function isPublicEmailDomain(domain: string): boolean {
  * Whether an SSO domain has been proven to belong to the account that configured it. Always false until DNS
  * verification is built; until then SSO may only sign in to accounts it created itself.
  */
-export function isSsoDomainVerified(_config: { ssoDomain: string | null }): boolean {
+export function isSsoDomainVerified(): boolean {
   return false;
 }
 
@@ -67,7 +67,7 @@ export function ssoSignInDecision(
 ): "create" | "sign-in" | "refuse" {
   if (!existing) return "create";
   if (config.ssoDomain && existing.ssoDomain === normalizeSsoDomain(config.ssoDomain)) return "sign-in";
-  return isSsoDomainVerified(config) ? "sign-in" : "refuse";
+  return isSsoDomainVerified() ? "sign-in" : "refuse";
 }
 
 export function normalizeSsoDomain(value: string) {

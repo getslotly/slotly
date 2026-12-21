@@ -6,7 +6,6 @@ import { notFound } from "next/navigation";
 import type { ComponentType } from "react";
 import {
   Activity,
-  BarChart3,
   CalendarClock,
   CheckCircle2,
   ChevronLeft,

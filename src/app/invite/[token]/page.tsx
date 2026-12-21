@@ -7,7 +7,6 @@ import {
   AlertCircle,
   ArrowRight,
   Clock,
-  Crown,
   Shield,
   UserPlus,
   Users,

@@ -117,6 +117,7 @@ export default async function PublicBookingPage({
             <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-start gap-4">
                 {user.companyLogoUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- company logos are user-provided URLs from any host
                   <img
                     src={user.companyLogoUrl}
                     alt={`${hostName} logo`}
