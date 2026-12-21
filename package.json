@@ -28,7 +28,7 @@
     "emails:build": "node scripts/build-auth-emails.mjs"
   },
   "dependencies": {
-    "@hookform/resolvers": "^3.9.1",
+    "@hookform/resolvers": "^7.0.22",
     "@node-saml/node-saml": "^5.1.0",
     "@prisma/client": "^6.1.0",
     "@radix-ui/react-dialog": "^1.1.4",
