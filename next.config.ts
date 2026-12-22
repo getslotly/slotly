@@ -9,6 +9,11 @@ const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
   ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL)
   : null;
 const supabaseOrigin = supabaseUrl?.origin ?? "";
+// Preload is opt-in: hstspreload.org recommends against sending it by default.
+const hstsValue =
+  process.env.HSTS_PRELOAD === "true"
+    ? "max-age=63072000; includeSubDomains; preload"
+    : "max-age=31536000";
 
 const nextConfig: NextConfig = {
   // Docker builds set NEXT_OUTPUT=standalone (see Dockerfile). Vercel leaves it unset.
@@ -33,7 +38,7 @@ const nextConfig: NextConfig = {
       },
       {
         key: "Strict-Transport-Security",
-        value: "max-age=63072000; includeSubDomains; preload",
+        value: hstsValue,
       },
     ];
 

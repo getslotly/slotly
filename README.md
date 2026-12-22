@@ -207,6 +207,10 @@ baked in at build time, so rebuild after changing them.
 > "fetch failed". Put a reverse proxy with TLS (Caddy, nginx,
 Traefik) in front of port 3000.
 
+Slotly sends `Strict-Transport-Security: max-age=31536000` by default. Set `HSTS_PRELOAD=true` to send
+`max-age=63072000; includeSubDomains; preload` instead. Only enable it when every subdomain is
+HTTPS-only; [hstspreload.org](https://hstspreload.org/#opt-in) recommends keeping preload opt-in.
+
 **Your own legal terms.** If you run Slotly for others, you're responsible for your own Terms of
 Service and Privacy Policy. Slotly's hosted Terms, Privacy Policy and DPA are not served on self-hosted
 installs. Set `LEGAL_TERMS_URL` and `LEGAL_PRIVACY_URL` to your own documents and Slotly links to them
