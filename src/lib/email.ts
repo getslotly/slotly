@@ -90,13 +90,13 @@ async function send({
 }): Promise<SendResult> {
   if (!resend) {
     if (process.env.NODE_ENV === "production") {
-      console.error("[email:provider-missing]", { to, subject });
+      console.error("[email:provider-missing]", { to: maskEmail(to), subject });
       return {
         ok: false,
         error: "Email provider is not configured. Set RESEND_API_KEY.",
       };
     }
-    console.log("[email:mock]", { to, subject, text });
+    console.log("[email:mock]", { to: maskEmail(to), subject, text });
     return { ok: true, mocked: true };
   }
   try {
@@ -112,7 +112,7 @@ async function send({
       console.error("[email:resend-error]", error);
       return { ok: false, error: error.message };
     }
-    console.log("[email:sent]", { to, subject, id: data?.id });
+    console.log("[email:sent]", { to: maskEmail(to), id: data?.id });
     return { ok: true, id: data?.id };
   } catch (e) {
     const msg = e instanceof Error ? e.message : "Unknown email error";
@@ -1074,6 +1074,12 @@ export async function sendTeamInvite(payload: TeamInviteEmail) {
 
 export function buildInviteAcceptUrl(token: string): string {
   return `${MARKETING_URL}/invite/${token}`;
+}
+
+function maskEmail(address: string): string {
+  const at = address.lastIndexOf("@");
+  if (at <= 0) return "***";
+  return `${address[0]}***${address.slice(at)}`;
 }
 
 function escapeHtml(value: string): string {
