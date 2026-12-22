@@ -2,6 +2,9 @@
 // Copyright (c) 2026 AZR Tech-Solutions, LLC
 import { createHmac, timingSafeEqual } from "crypto";
 
+// Stripe's official libraries default to a 5 minute timestamp tolerance.
+const TOLERANCE_SECONDS = 300;
+
 /**
  * Checks a Stripe-Signature header ("t=…,v1=…,v1=…"). While a signing secret is being
  * rolled, Stripe sends one v1 signature per active secret, so every v1 must be tried.
@@ -18,6 +21,10 @@ export function verifyStripeSignature(rawBody: string, signatureHeader: string, 
     else if (key === "v1" && value) signatures.push(value);
   }
   if (!timestamp || signatures.length === 0) return false;
+
+  const timestampSeconds = Number(timestamp);
+  if (!Number.isFinite(timestampSeconds)) return false;
+  if (Math.abs(Math.floor(Date.now() / 1000) - timestampSeconds) > TOLERANCE_SECONDS) return false;
 
   const expected = Buffer.from(
     createHmac("sha256", secret).update(`${timestamp}.${rawBody}`).digest("hex"),
